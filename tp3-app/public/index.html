@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TechStore – Sistema de Ventas</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════
+     PANTALLA DE AUTH
+═══════════════════════════════════════════════════ -->
+<div id="auth-screen">
+  <div class="auth-card">
+    <div class="auth-logo">Tech<span>Store</span></div>
+    <p class="auth-sub">Sistema de Ventas · Programación III</p>
+
+    <div class="auth-tabs">
+      <button class="tab-btn active" onclick="showTab('login')">Iniciar sesión</button>
+      <button class="tab-btn"        onclick="showTab('register')">Registrarse</button>
+    </div>
+
+    <!-- Login -->
+    <div id="tab-login">
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="login-email" placeholder="admin@techstore.com" />
+      </div>
+      <div class="form-group">
+        <label>Contraseña</label>
+        <input type="password" id="login-pass" placeholder="••••••••" />
+      </div>
+      <button class="btn btn-primary btn-full" onclick="doLogin()">Entrar</button>
+      <p class="error-msg hidden" id="login-err"></p>
+      <p style="font-size:12px;color:var(--muted);margin-top:14px;text-align:center;">
+        Demo: <strong>admin@techstore.com</strong> / <strong>Admin1234!</strong>
+      </p>
+    </div>
+
+    <!-- Register -->
+    <div id="tab-register" class="hidden">
+      <div class="form-group">
+        <label>Nombre</label>
+        <input type="text" id="reg-nombre" placeholder="Tu nombre completo" />
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="reg-email" placeholder="email@ejemplo.com" />
+      </div>
+      <div class="form-group">
+        <label>Contraseña</label>
+        <input type="password" id="reg-pass" placeholder="Mínimo 6 caracteres" />
+      </div>
+      <button class="btn btn-primary btn-full" onclick="doRegister()">Crear cuenta</button>
+      <p class="error-msg hidden" id="reg-err"></p>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     APP PRINCIPAL
+═══════════════════════════════════════════════════ -->
+<div id="app-screen">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">Tech<span>Store</span></div>
+    <button class="nav-item active" onclick="navigate('dashboard')" id="nav-dashboard">
+      <span class="nav-icon">📊</span> Dashboard
+    </button>
+    <button class="nav-item" onclick="navigate('productos')" id="nav-productos">
+      <span class="nav-icon">📦</span> Productos
+    </button>
+    <button class="nav-item" onclick="navigate('clientes')" id="nav-clientes">
+      <span class="nav-icon">👥</span> Clientes
+    </button>
+    <button class="nav-item" onclick="navigate('ventas')" id="nav-ventas">
+      <span class="nav-icon">🛒</span> Ventas
+    </button>
+
+    <div class="sidebar-footer">
+      <div class="user-chip">
+        <div class="user-avatar" id="user-avatar">A</div>
+        <div class="user-info">
+          <div class="user-name" id="user-name">Admin</div>
+          <div class="user-role" id="user-role">admin</div>
+        </div>
+      </div>
+      <button class="btn btn-ghost btn-full btn-sm" style="margin-top:8px" onclick="doLogout()">Cerrar sesión</button>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main-content">
+
+    <!-- ── Dashboard ─────────────────────────────────────── -->
+    <section id="section-dashboard" class="hidden">
+      <div class="section-header">
+        <div>
+          <div class="section-title">Dashboard</div>
+          <div class="section-sub">Resumen general de TechStore</div>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="loadDashboard()">⟳ Actualizar</button>
+      </div>
+
+      <div class="bento-grid" id="stats-grid">
+        <!-- se llena con JS -->
+      </div>
+    </section>
+
+    <!-- ── Productos ──────────────────────────────────────── -->
+    <section id="section-productos" class="hidden">
+      <div class="section-header">
+        <div>
+          <div class="section-title">Productos</div>
+          <div class="section-sub">Catálogo y stock</div>
+        </div>
+        <button class="btn btn-primary" onclick="openProductoModal()">+ Nuevo producto</button>
+      </div>
+      <div class="table-card">
+        <div class="table-toolbar">
+          <span class="table-title">Catálogo</span>
+          <input class="search-box" placeholder="Buscar producto..." oninput="filterTable(this,'tbl-productos')" />
+        </div>
+        <table>
+          <thead><tr>
+            <th>#</th><th>Nombre</th><th>Categoría</th><th>Precio</th><th>Stock</th><th>Acciones</th>
+          </tr></thead>
+          <tbody id="tbl-productos"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ── Clientes ──────────────────────────────────────── -->
+    <section id="section-clientes" class="hidden">
+      <div class="section-header">
+        <div>
+          <div class="section-title">Clientes</div>
+          <div class="section-sub">Base de clientes registrados</div>
+        </div>
+        <button class="btn btn-primary" onclick="openClienteModal()">+ Nuevo cliente</button>
+      </div>
+      <div class="table-card">
+        <div class="table-toolbar">
+          <span class="table-title">Clientes</span>
+          <input class="search-box" placeholder="Buscar cliente..." oninput="filterTable(this,'tbl-clientes')" />
+        </div>
+        <table>
+          <thead><tr>
+            <th>#</th><th>Nombre</th><th>Email</th><th>Teléfono</th><th>Registrado</th><th>Acciones</th>
+          </tr></thead>
+          <tbody id="tbl-clientes"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ── Ventas ─────────────────────────────────────────── -->
+    <section id="section-ventas" class="hidden">
+      <div class="section-header">
+        <div>
+          <div class="section-title">Ventas</div>
+          <div class="section-sub">Historial de transacciones</div>
+        </div>
+        <button class="btn btn-primary" onclick="openVentaModal()">+ Nueva venta</button>
+      </div>
+      <div class="table-card">
+        <div class="table-toolbar">
+          <span class="table-title">Historial</span>
+          <input class="search-box" placeholder="Buscar venta..." oninput="filterTable(this,'tbl-ventas')" />
+        </div>
+        <table>
+          <thead><tr>
+            <th>#</th><th>Cliente</th><th>Vendedor</th><th>Total</th><th>Fecha</th><th>Estado</th><th>Acciones</th>
+          </tr></thead>
+          <tbody id="tbl-ventas"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     MODALES
+═══════════════════════════════════════════════════ -->
+
+<!-- Modal Producto -->
+<div class="modal-overlay hidden" id="modal-producto">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-producto-title">Nuevo producto</span>
+      <button class="modal-close" onclick="closeModal('modal-producto')">✕</button>
+    </div>
+    <input type="hidden" id="prod-id" />
+    <div class="form-group"><label>Nombre</label>
+      <input type="text" id="prod-nombre" placeholder="Nombre del producto" /></div>
+    <div class="form-group"><label>Descripción</label>
+      <input type="text" id="prod-desc" placeholder="Descripción breve" /></div>
+    <div class="form-group" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div><label>Precio ($)</label>
+        <input type="number" id="prod-precio" placeholder="0.00" min="0" step="0.01" /></div>
+      <div><label>Stock</label>
+        <input type="number" id="prod-stock" placeholder="0" min="0" /></div>
+    </div>
+    <div class="form-group"><label>Categoría</label>
+      <select id="prod-cat"></select></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('modal-producto')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveProducto()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Cliente -->
+<div class="modal-overlay hidden" id="modal-cliente">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-cliente-title">Nuevo cliente</span>
+      <button class="modal-close" onclick="closeModal('modal-cliente')">✕</button>
+    </div>
+    <input type="hidden" id="cli-id" />
+    <div class="form-group"><label>Nombre</label>
+      <input type="text" id="cli-nombre" placeholder="Nombre completo" /></div>
+    <div class="form-group"><label>Email</label>
+      <input type="email" id="cli-email" placeholder="email@ejemplo.com" /></div>
+    <div class="form-group"><label>Teléfono</label>
+      <input type="text" id="cli-tel" placeholder="381xxxxxxx" /></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('modal-cliente')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveCliente()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Venta -->
+<div class="modal-overlay hidden" id="modal-venta">
+  <div class="modal" style="max-width:600px">
+    <div class="modal-header">
+      <span class="modal-title">Nueva venta</span>
+      <button class="modal-close" onclick="closeModal('modal-venta')">✕</button>
+    </div>
+    <div class="form-group"><label>Cliente</label>
+      <select id="venta-cliente"></select></div>
+    <hr class="divider" />
+    <div style="font-size:13px;font-weight:600;margin-bottom:10px;color:var(--muted)">PRODUCTOS</div>
+    <div id="venta-items" class="items-list"></div>
+    <button class="btn btn-ghost btn-sm" onclick="addVentaItem()" style="margin-bottom:16px">+ Agregar producto</button>
+    <div class="total-row" id="venta-total">Total: $0.00</div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('modal-venta')">Cancelar</button>
+      <button class="btn btn-success" onclick="saveVenta()">✔ Confirmar venta</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal detalle venta -->
+<div class="modal-overlay hidden" id="modal-detalle-venta">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="detalle-title">Detalle de venta</span>
+      <button class="modal-close" onclick="closeModal('modal-detalle-venta')">✕</button>
+    </div>
+    <div id="detalle-body"></div>
+  </div>
+</div>
+
+<!-- Toast container -->
+<div id="toast-container"></div>
+
+<script src="app.js"></script>
+</body>
+</html>

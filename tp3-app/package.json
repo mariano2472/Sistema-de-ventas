@@ -1,0 +1,19 @@
+{
+  "name": "techstore-ventas",
+  "version": "1.0.0",
+  "description": "Sistema de ventas TechStore - TP3 Programación III",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "better-sqlite3": "^9.4.3",
+    "cors": "^2.8.6",
+    "dotenv": "^16.6.1",
+    "express": "^4.22.1",
+    "jsonwebtoken": "^9.0.3",
+    "sql.js": "^1.14.1"
+  }
+}
